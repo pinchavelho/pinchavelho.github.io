@@ -11,10 +11,12 @@
 | `pinchaplay_03_focus_<en/pt>_1280x800.png` | modo foco (Pro) |
 | `pinchaplay_04_panel_<en/pt>_1280x800.png` | painel com todos os vídeos da página (Pro) |
 
+**WebP do início (desde 17/12/2026):** `pinchaplay_01_speed_<en/pt>_1280x800.webp` e `pinchahide_01_refuse_<en/pt>_1280x800.webp` são cópias mais leves (qualidade 85, mesmo tamanho) das capturas 01, usadas só nos cartões de produto da página inicial (`/` e `/pt/`). Não se editam à mão: `_ferramentas/gerar_site.py` (`make_home_webp`) cria-as a partir dos PNG quando faltam ou estão desatualizadas (precisa do Pillow). As galerias das páginas das apps continuam em PNG.
+
 A 5.ª captura da loja (`05_limits_dark`) não entra no site: nomeia um serviço de vídeo e a página já tem o aviso "They'll always win." em texto.
 
 **Regras**
 - Imagens das versões 0.0.x são provisórias; as definitivas fazem-se com a 1.0.0. **Nunca mostrar o número da versão.**
-- 1280×800 (o tamanho da Chrome Web Store), PNG. Nome: `<app>_<nº>_<assunto>_<língua>_1280x800.png`.
+- 1280×800 (o tamanho da Chrome Web Store), PNG (e WebP só no início, ver acima). Nome: `<app>_<nº>_<assunto>_<língua>_1280x800.png`.
 - O vídeo de demonstração é um gradiente gerado (sem conteúdo de terceiros nem marcas). Sem dados pessoais.
 - Nas páginas: `width="1280" height="800"` e um `alt` que descreva o que se vê, na língua da página.
