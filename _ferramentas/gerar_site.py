@@ -80,9 +80,21 @@ def url(lang, path):
     return path if lang == "en" else "/pt" + path
 
 
+# Enderecos tecnicos que nao sao paginas para pessoas (a raiz devolve 404): ficam como texto, sem link.
+# O endereco continua visivel, porque a politica de privacidade tem de dizer para onde vao os dados.
+NO_LINK = ("https://api.polar.sh",)
+
+
+def _link_or_text(m):
+    u = m.group(1)
+    if u in NO_LINK:
+        return u
+    return '<a href="%s">%s</a>' % (u, u)
+
+
 def linkify(text):
     t = e(text)
-    t = re.sub(r"(https?://[^\s<)]+[^\s<).,;:])", r'<a href="\1">\1</a>', t)
+    t = re.sub(r"(https?://[^\s<)]+[^\s<).,;:])", _link_or_text, t)
     t = re.sub(r"(?<![/\w.])(www\.[a-z0-9.-]+\.[a-z]{2,})(?![\w/])", r'<a href="https://\1">\1</a>', t)
     t = re.sub(r"([\w.+-]+@[\w-]+\.[\w.]+[a-z])", r'<a href="mailto:\1">\1</a>', t)
     return t
