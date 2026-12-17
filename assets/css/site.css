@@ -107,3 +107,12 @@ a.zoomable:focus-visible img{outline:3px solid var(--ambar);outline-offset:2px}
 .doc a{overflow-wrap:anywhere}
 .short{margin:1.5rem auto 0;max-width:360px}
 .short video{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:10px;background:#0F1B2D}
+/* Revisão 17/12/2026: cartões de produto no início com captura, botão da loja no fim das páginas das apps, e grelha de princípios equilibrada. Não muda a identidade «Manípulo». */
+.card.product.home-product{grid-template-columns:1fr}
+.home-shot{display:block;margin:1rem 0 .2rem}
+.card.product .home-shot img{width:100%;height:auto;border:1px solid var(--border);border-radius:10px}
+.home-shot:focus-visible img{outline:3px solid var(--ambar);outline-offset:2px}
+.home-product .actions{margin:.9rem 0 .2rem}
+.end-cta .actions{margin-bottom:.4rem}
+/* 7 cartões de princípios ("What we stand for" / "O que defendemos"): colunas de pelo menos 15rem, para dar 4 + 3 em ecrãs largos em vez de 5 + 2. */
+.grid.values{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
