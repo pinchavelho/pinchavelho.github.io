@@ -204,21 +204,43 @@ VALUES = {
         ("Minimal permissions", "We ask only for what a feature needs, when you use it, and explain every permission in plain words."),
         ("Respect for creators and websites", "Our tools never get around copy protection (DRM), encryption, paywalls or other protection measures."),
         ("Freedom with responsibility", "You decide how to use your tools, within the law. We tell you the limits without lecturing."),
-        ("Fair price", "The essentials are free. Pro is a one-time payment, with a 15-day free trial and no account."),
+        ("Fair price", "The essentials are free. Pro is a one-time payment: pay what you think is fair, from a small minimum. No subscription."),
+        ("Try first", "15 days of Pro for free, from installation. No sign-up, no card."),
+        ("Limits, before you buy", "Each tool says what it can’t do in a “They’ll always win.” note, next to the price."),
     ],
     "pt": [
         ("Privacidade primeiro", "Não recolhemos, vendemos nem partilhamos dados pessoais. Sem rastreio, analytics, anúncios nem código remoto. Os seus dados ficam no seu dispositivo."),
         ("Permissões mínimas", "Pedimos só o que cada funcionalidade precisa, quando a usa, e explicamos cada permissão em linguagem simples."),
         ("Respeito pelos criadores e pelos sites", "As nossas ferramentas nunca contornam proteções contra cópia (DRM), cifragem, paywalls ou outras medidas de proteção."),
         ("Liberdade com responsabilidade", "Decide como usa as suas ferramentas, dentro da lei. Dizemos-lhe os limites sem dar sermões."),
-        ("Preço justo", "O essencial é grátis. O Pro é um pagamento único, com 15 dias de teste grátis e sem conta."),
+        ("Preço justo", "O essencial é grátis. O Pro é um pagamento único: pague o que achar justo, a partir de um mínimo pequeno. Sem subscrição."),
+        ("Experimente primeiro", "15 dias de Pro grátis, a contar da instalação. Sem registo e sem cartão."),
+        ("Limites antes de comprar", "Cada ferramenta diz o que não consegue fazer num aviso “Eles vão ganhar sempre.”, ao lado do preço."),
     ],
 }
 
 
 def values_grid(lang):
-    return '<div class="grid">' + "".join(
+    return '<div class="grid values">' + "".join(
         '<div class="card"><h3>%s</h3><p>%s</p></div>' % (e(h), e(p)) for h, p in VALUES[lang]) + "</div>"
+
+
+def cws_button(lang, app):
+    """Botao de texto para a loja: "Add to Chrome, free" / "Adicionar ao Chrome, grátis".
+    Decisao final 17/12/2026 (Play Store Master e Claude): sem o distintivo oficial da loja,
+    porque so existe em ingles e mostra a marca da loja nas nossas paginas."""
+    url_ = PINCHAPLAY_CWS if app == "pinchaplay" else PINCHAHIDE_CWS
+    return '<a class="btn" href="%s" rel="noopener">%s</a>' % (url_, "Add to Chrome, free" if lang == "en" else "Adicionar ao Chrome, grátis")
+
+
+HOME_SHOTS = {
+    "pinchaplay": {
+        "en": ("pinchaplay_01_speed_en_1280x800.webp", "PinchaPlay's speed panel next to a lesson video: 1.5x, with the time it ends at your speed and the on-screen indicator."),
+        "pt": ("pinchaplay_01_speed_pt_1280x800.webp", "O painel de velocidade do PinchaPlay ao lado de um vídeo de uma aula: 1,5x, com a hora a que acaba ao seu ritmo e o indicador no ecrã.")},
+    "pinchahide": {
+        "en": ("pinchahide_01_refuse_en_1280x800.webp", "PinchaHide’s popup on a sample news page: the cookie banner was refused, trackers blocked and Global Privacy Control sent."),
+        "pt": ("pinchahide_01_refuse_pt_1280x800.webp", "A janela do PinchaHide numa página de notícias de exemplo: o banner de cookies foi recusado, os rastreadores bloqueados e o Global Privacy Control enviado.")},
+}
 
 
 def product_card(lang, app):
@@ -232,8 +254,14 @@ def product_card(lang, app):
         txt = {"en": "Answers cookie banners with “reject” for you and sends a do-not-track signal. Everything runs on your computer. Free core features; Pro: pay what you think is fair, from %s." % MIN_ATUAL["en"],
                "pt": "Responde aos banners de cookies com “rejeitar” por si e envia um sinal para não ser rastreado. Tudo corre no seu computador. O essencial é grátis; Pro: pague o que achar justo, a partir de %s." % MIN_ATUAL["pt"]}[lang]
         pill = {"en": "Chrome · available", "pt": "Chrome · disponível"}[lang]
-    return ('<div class="card product"><img src="%s" alt="" width="72" height="72"><div><h3><a href="%s">%s</a> '
-            '<span class="pill">%s</span></h3><p>%s</p></div></div>' % (icon, href, name, pill, e(txt)))
+    # Revisao 17/12/2026: captura da app (WebP), botão "Adicionar ao Chrome, grátis" e ligação para a página da app.
+    shot, alt = HOME_SHOTS[app][lang]
+    more = ("See %s" if lang == "en" else "Conhecer o %s") % name
+    return ('<div class="card product home-product"><img src="%s" alt="" width="72" height="72"><div><h3><a href="%s">%s</a> '
+            '<span class="pill">%s</span></h3><p>%s</p>'
+            '<a class="home-shot" href="%s"><img src="/assets/img/screens/%s" alt="%s" width="1280" height="800" loading="lazy" decoding="async"></a>'
+            '<div class="actions">%s<a href="%s">%s</a></div></div></div>'
+            % (icon, href, name, pill, e(txt), href, shot, e(alt), cws_button(lang, app), href, e(more)))
 
 
 # ---------------------------------------------------------------- home
@@ -241,34 +269,24 @@ def home(lang):
     if lang == "en":
         body = """
 <section class="hero wrap"><p class="eyebrow">Software by Pinchavelho · Portugal</p>
-<h1>Small mechanisms that make things work.</h1>
-<p class="lead"><i lang="pt">Pinchavelho</i> is a Portuguese word for the small part that makes a machine work. We build small, simple browser tools that do one job well, with no tracking and no ads.</p>
-<div class="actions"><a class="btn" href="/pinchaplay/">Meet PinchaPlay</a><a class="btn ghost" href="/about.html">About us</a></div></section>
+<h1>Two small Chrome extensions: faster learning videos, fewer cookie banners.</h1>
+<p class="lead">PinchaPlay changes the speed and sound of videos and audio. PinchaHide answers cookie banners with “reject” for you. Both are free to start, with no tracking and no ads.</p>
+<div class="actions"><a class="btn" href="#prod">See our tools</a><a class="btn ghost" href="/about.html">About us</a></div>
+<p class="note"><i lang="pt">Pinchavelho</i> is a Portuguese word for the small part that makes a machine work.</p></section>
 <section class="wrap" aria-labelledby="prod"><h2 id="prod">Our tools</h2><div class="products">%s%s</div></section>
 <section class="wrap" aria-labelledby="val"><h2 id="val">What we stand for</h2>%s</section>
-<section class="wrap" aria-labelledby="deal"><h2 id="deal">A fair deal</h2><div class="grid">
-<div class="card"><h3>Free stays free</h3><p>The core of each tool is free, with no time limit and no ads.</p></div>
-<div class="card"><h3>Pro, once</h3><p>Pay what you think is fair, from a small minimum. One payment, no subscription. Paying more doesn’t add features.</p></div>
-<div class="card"><h3>Try first</h3><p>15 days of Pro for free, from installation. No sign-up, no card.</p></div>
-<div class="card"><h3>Limits, before you buy</h3><p>Each tool says what it can’t do in a “They’ll always win.” note, next to the price.</p></div>
-</div></section>
 """ % (product_card(lang, "pinchaplay"), product_card(lang, "pinchahide"), values_grid(lang))
         return page(lang, "/", "Pinchavelho: small, honest browser tools",
                     "Pinchavelho makes small, privacy-first tools for Chrome, with no tracking and no ads: PinchaPlay (video speed and sound) and PinchaHide (cookie banners).",
                     body, current="home")
     body = """
 <section class="hero wrap"><p class="eyebrow">Software da Pinchavelho · Portugal</p>
-<h1>Pequenos mecanismos que fazem as coisas funcionar.</h1>
-<p class="lead">Um pinchavelho é a pequena peça que faz uma máquina funcionar. Fazemos ferramentas pequenas e simples para o navegador, que fazem bem uma coisa, sem rastreio e sem publicidade.</p>
-<div class="actions"><a class="btn" href="/pt/pinchaplay/">Conhecer o PinchaPlay</a><a class="btn ghost" href="/pt/about.html">Sobre nós</a></div></section>
+<h1>Duas pequenas extensões para o Chrome: vídeos de estudo ao seu ritmo, menos banners de cookies.</h1>
+<p class="lead">O PinchaPlay muda a velocidade e o som de vídeos e áudios. O PinchaHide responde aos banners de cookies com “rejeitar” por si. As duas são grátis para começar, sem rastreio e sem publicidade.</p>
+<div class="actions"><a class="btn" href="#prod">Ver as nossas ferramentas</a><a class="btn ghost" href="/pt/about.html">Sobre nós</a></div>
+<p class="note">Um pinchavelho é a pequena peça que faz uma máquina funcionar.</p></section>
 <section class="wrap" aria-labelledby="prod"><h2 id="prod">As nossas ferramentas</h2><div class="products">%s%s</div></section>
 <section class="wrap" aria-labelledby="val"><h2 id="val">O que defendemos</h2>%s</section>
-<section class="wrap" aria-labelledby="deal"><h2 id="deal">Um negócio justo</h2><div class="grid">
-<div class="card"><h3>O grátis é grátis</h3><p>O essencial de cada ferramenta é grátis, sem prazo e sem anúncios.</p></div>
-<div class="card"><h3>Pro, uma vez</h3><p>Pague o que achar justo, a partir de um mínimo pequeno. Um só pagamento, sem subscrição. Pagar mais não acrescenta funcionalidades.</p></div>
-<div class="card"><h3>Experimente primeiro</h3><p>15 dias de Pro grátis, a contar da instalação. Sem registo e sem cartão.</p></div>
-<div class="card"><h3>Limites antes de comprar</h3><p>Cada ferramenta diz o que não consegue fazer num aviso “Eles vão ganhar sempre.”, ao lado do preço.</p></div>
-</div></section>
 """ % (product_card(lang, "pinchaplay"), product_card(lang, "pinchahide"), values_grid(lang))
     return page(lang, "/", "Pinchavelho: ferramentas pequenas e honestas para o navegador",
                 "A Pinchavelho faz ferramentas pequenas para o Chrome, com a privacidade em primeiro lugar, sem rastreio nem publicidade: PinchaPlay (velocidade e som de vídeos) e PinchaHide (banners de cookies).",
@@ -387,7 +405,7 @@ def pinchaplay(lang):
         % (i, close_l, f, e(a), close_l) for i, (f, a) in enumerate(r["shots"], 1))
     rows = "".join('<tr><th scope="row">%s</th><td class="c">%s</td><td class="c">%s</td></tr>' % (e(x), yes(lang), yes(lang)) for x in r["free"])
     rows += "".join('<tr><th scope="row">%s</th><td class="c">%s</td><td class="c">%s</td></tr>' % (e(x), no(lang), yes(lang)) for x in r["pro"])
-    cws = '<a class="btn" href="%s" rel="noopener">%s</a>' % (PINCHAPLAY_CWS, "Add to Chrome, free" if en else "Adicionar ao Chrome, grátis")
+    cws = cws_button(lang, "pinchaplay")
     buy_top = ('<a class="btn ghost" href="#price">%s</a>' % ("PinchaPlay Pro: pay what you think is fair" if en else "PinchaPlay Pro: pague o que achar justo"))
     if en:
         perms = [("storage", "Remembers your choices, bookmarks and licence key on this computer only."),
@@ -438,6 +456,7 @@ def pinchaplay(lang):
 <details><summary>Can I use Pro on more than one computer?</summary><p>Yes, on your own browsers. The licence is personal: it is for you, not for sharing or reselling.</p></details>
 <details><summary>Do I need an account?</summary><p>No. After payment your licence key is in the Polar customer portal: open it from the link in Polar's confirmation email or sign in with the email you used to buy; you paste it into PinchaPlay’s Options.</p></details>
 </section>
+<section class="wrap end-cta" aria-labelledby="get-end"><h2 id="get-end">Get PinchaPlay</h2><div class="actions">{cws}<a class="btn ghost" href="#price">PinchaPlay Pro: pay what you think is fair</a></div><p class="note">For Google Chrome 124 or later. Every Pro feature can be tried free for 15 days.</p></section>
 <section class="wrap"><p><a href="/pinchaplay/transparency.html">Transparency report</a> · <a href="/pinchaplay/privacy.html">Privacy policy</a> · <a href="/pinchaplay/terms.html">Terms of sale &amp; EULA</a> · <a href="/pinchaplay/refund.html">Refund policy</a></p></section>
 """
         title = "PinchaPlay: video speed and sound control for online learning"
@@ -492,6 +511,7 @@ def pinchaplay(lang):
 <details><summary>Posso usar o Pro em mais do que um computador?</summary><p>Sim, nos seus navegadores. A licença é pessoal: é para si, não para partilhar nem revender.</p></details>
 <details><summary>Preciso de uma conta?</summary><p>Não. Depois do pagamento, a chave de licença fica no portal de cliente da Polar: abra-o pelo link do email de confirmação ou entre com o email que usou na compra; cola-a nas Opções do PinchaPlay.</p></details>
 </section>
+<section class="wrap end-cta" aria-labelledby="get-end"><h2 id="get-end">Obter o PinchaPlay</h2><div class="actions">{cws}<a class="btn ghost" href="#price">PinchaPlay Pro: pague o que achar justo</a></div><p class="note">Para o Google Chrome 124 ou mais recente. Todas as funcionalidades Pro podem ser experimentadas grátis durante 15 dias.</p></section>
 <section class="wrap"><p><a href="/pt/pinchaplay/transparency.html">Relatório de transparência</a> · <a href="/pt/pinchaplay/privacy.html">Política de privacidade</a> · <a href="/pt/pinchaplay/terms.html">Termos de venda e EULA</a> · <a href="/pt/pinchaplay/refund.html">Política de reembolso</a></p></section>
 """
         title = "PinchaPlay: velocidade e som de vídeos para quem aprende online"
@@ -586,7 +606,7 @@ def pinchahide(lang):
     rows = "".join('<tr><th scope="row">%s</th><td class="c">%s</td><td class="c">%s</td></tr>' % (e(x), yes(lang), yes(lang)) for x in p["free"])
     rows += "".join('<tr><th scope="row">%s</th><td class="c">%s</td><td class="c">%s</td></tr>' % (e(x), no(lang), yes(lang)) for x in p["pro"])
     perm_rows = "".join(('<tr><th scope="row"><code>%s</code></th><td>%s</td></tr>' if a[0].islower() else '<tr><th scope="row">%s</th><td>%s</td></tr>') % (e(a), e(b)) for a, b in p["perms"])
-    cws = '<a class="btn" href="%s" rel="noopener">%s</a>' % (PINCHAHIDE_CWS, "Add to Chrome, free" if en else "Adicionar ao Chrome, grátis")
+    cws = cws_button(lang, "pinchahide")
     buy_top = '<a class="btn ghost" href="#price">%s</a>' % ("PinchaHide Pro: pay what you think is fair" if en else "PinchaHide Pro: pague o que achar justo")
     if en:
         body = """
@@ -605,10 +625,6 @@ def pinchahide(lang):
 </div></section>
 <section class="wrap" aria-labelledby="cmp"><h2 id="cmp">Free and Pro</h2>
 <table><caption class="visually-hidden">Features in the free version and in Pro</caption><thead><tr><th scope="col">Feature</th><th scope="col" class="c">Free</th><th scope="col" class="c">Pro</th></tr></thead><tbody>{rows}</tbody></table></section>
-<section class="wrap" aria-labelledby="not"><h2 id="not">What it won’t do</h2><div class="grid two">
-<div class="card"><h3>Paywalls and “accept or pay”</h3><p>PinchaHide never hides or gets around paywalls, “accept or pay” pages, sign-in walls, prices or age checks. Those are the site’s choice.</p></div>
-<div class="card"><h3>Its limits</h3><p>It can’t make a site respect your refusal, and it can’t refuse every banner on every site. The full list, and why, is in the app before you buy.</p></div>
-</div></section>
 <section class="wrap" aria-labelledby="price"><h2 id="price">Price</h2><div class="grid two">
 <div class="card pricing"><h3>PinchaHide Pro: pay what you think is fair</h3>
 <p>Minimum <strong>{mn}</strong>, VAT included, until {fim}. From {ini} the minimum is {md}.</p>
@@ -624,6 +640,10 @@ def pinchahide(lang):
 <section class="wrap" aria-labelledby="perm"><h2 id="perm">Permissions, in plain words</h2>
 <table><caption class="visually-hidden">Chrome permissions PinchaHide asks for and why</caption><thead><tr><th scope="col">Permission</th><th scope="col">Why</th></tr></thead><tbody>{perms}</tbody></table>
 <p class="note">The blocking rules are our own and come inside the extension; nothing is fetched from the internet while it runs. The only connection PinchaHide makes by itself is checking your Pro key with Polar, and only after you enter a key.</p></section>
+<section class="wrap" aria-labelledby="priv"><h2 id="priv">Privacy and respect</h2><div class="grid two">
+<div class="card"><h3>Paywalls and “accept or pay”</h3><p>PinchaHide never hides or gets around paywalls, “accept or pay” pages, sign-in walls, prices or age checks. Those are the site’s choice.</p></div>
+<div class="card"><h3>Its limits</h3><p>It can’t make a site respect your refusal, and it can’t refuse every banner on every site. The full list, and why, is in the app before you buy.</p></div>
+</div></section>
 <section class="wrap faq" aria-labelledby="faq"><h2 id="faq">Questions</h2>
 <details><summary>Does it accept cookies when it can’t refuse?</summary><p>No. PinchaHide never presses Accept. If a banner offers no way to refuse, it hides the banner without answering it.</p></details>
 <details><summary>A site stopped working. What do I do?</summary><p>Click the PinchaHide icon and turn protection off for that site. You can also pause PinchaHide for an hour or until you resume it.</p></details>
@@ -631,6 +651,7 @@ def pinchahide(lang):
 <details><summary>Do I need an account?</summary><p>No. After payment your licence key is in the Polar customer portal: open it from the link in Polar’s confirmation email or sign in with the email you used to buy; you paste it into PinchaHide’s Options.</p></details>
 <details><summary>Does a PinchaPlay key work in PinchaHide?</summary><p>No. Each app has its own Pro and its own key.</p></details>
 </section>
+<section class="wrap end-cta" aria-labelledby="get-end"><h2 id="get-end">Get PinchaHide</h2><div class="actions">{cws}<a class="btn ghost" href="#price">PinchaHide Pro: pay what you think is fair</a></div><p class="note">For Google Chrome. Nothing to set up: install it and browse as usual. Every Pro feature can be tried free for 15 days.</p></section>
 <section class="wrap"><p><a href="/pinchahide/transparency.html">Transparency report</a> · <a href="/pinchahide/privacy.html">Privacy policy</a> · <a href="/pinchahide/terms.html">Terms of sale &amp; EULA</a> · <a href="/pinchahide/refund.html">Refund policy</a></p></section>
 """
         title = "PinchaHide: reject cookie banners automatically, in Chrome"
@@ -652,10 +673,6 @@ def pinchahide(lang):
 </div></section>
 <section class="wrap" aria-labelledby="cmp"><h2 id="cmp">Grátis e Pro</h2>
 <table><caption class="visually-hidden">Funcionalidades da versão gratuita e do Pro</caption><thead><tr><th scope="col">Funcionalidade</th><th scope="col" class="c">Grátis</th><th scope="col" class="c">Pro</th></tr></thead><tbody>{rows}</tbody></table></section>
-<section class="wrap" aria-labelledby="not"><h2 id="not">O que não faz</h2><div class="grid two">
-<div class="card"><h3>Paywalls e “aceitar ou pagar”</h3><p>O PinchaHide nunca esconde nem contorna paywalls, páginas “aceitar ou pagar”, muros de login, preços ou confirmações de idade. Essa escolha é do site.</p></div>
-<div class="card"><h3>Os seus limites</h3><p>Não consegue obrigar um site a respeitar a recusa, nem recusar todos os banners em todos os sites. A lista completa, e porquê, está na app antes de comprar.</p></div>
-</div></section>
 <section class="wrap" aria-labelledby="price"><h2 id="price">Preço</h2><div class="grid two">
 <div class="card pricing"><h3>PinchaHide Pro: pague o que achar justo</h3>
 <p>Mínimo de <strong>{mn}</strong>, IVA incluído, até {fim}. A partir de {ini}, o mínimo passa a {md}.</p>
@@ -671,6 +688,10 @@ def pinchahide(lang):
 <section class="wrap" aria-labelledby="perm"><h2 id="perm">Permissões, em linguagem simples</h2>
 <table><caption class="visually-hidden">Permissões do Chrome que o PinchaHide pede e porquê</caption><thead><tr><th scope="col">Permissão</th><th scope="col">Porquê</th></tr></thead><tbody>{perms}</tbody></table>
 <p class="note">As regras de bloqueio são nossas e vêm dentro da extensão; nada é obtido da internet enquanto funciona. A única ligação que o PinchaHide faz sozinho é verificar a sua chave Pro na Polar, e só depois de introduzir uma chave.</p></section>
+<section class="wrap" aria-labelledby="priv"><h2 id="priv">Privacidade e respeito</h2><div class="grid two">
+<div class="card"><h3>Paywalls e “aceitar ou pagar”</h3><p>O PinchaHide nunca esconde nem contorna paywalls, páginas “aceitar ou pagar”, muros de login, preços ou confirmações de idade. Essa escolha é do site.</p></div>
+<div class="card"><h3>Os seus limites</h3><p>Não consegue obrigar um site a respeitar a recusa, nem recusar todos os banners em todos os sites. A lista completa, e porquê, está na app antes de comprar.</p></div>
+</div></section>
 <section class="wrap faq" aria-labelledby="faq"><h2 id="faq">Perguntas</h2>
 <details><summary>Aceita os cookies quando não consegue recusar?</summary><p>Não. O PinchaHide nunca carrega em Aceitar. Se um banner não der forma de recusar, esconde o banner sem lhe responder.</p></details>
 <details><summary>Um site deixou de funcionar. O que faço?</summary><p>Clique no ícone do PinchaHide e desligue a proteção nesse site. Também pode pausar o PinchaHide durante uma hora ou até o retomar.</p></details>
@@ -678,6 +699,7 @@ def pinchahide(lang):
 <details><summary>Preciso de uma conta?</summary><p>Não. Depois do pagamento, a chave de licença fica no portal de cliente da Polar: abra-o pelo link do email de confirmação ou entre com o email que usou na compra; cola-a nas Opções do PinchaHide.</p></details>
 <details><summary>Uma chave do PinchaPlay funciona no PinchaHide?</summary><p>Não. Cada app tem o seu Pro e a sua chave.</p></details>
 </section>
+<section class="wrap end-cta" aria-labelledby="get-end"><h2 id="get-end">Obter o PinchaHide</h2><div class="actions">{cws}<a class="btn ghost" href="#price">PinchaHide Pro: pague o que achar justo</a></div><p class="note">Para o Google Chrome. Não há nada para configurar: instale e navegue como sempre. Todas as funcionalidades Pro podem ser experimentadas grátis durante 15 dias.</p></section>
 <section class="wrap"><p><a href="/pt/pinchahide/transparency.html">Relatório de transparência</a> · <a href="/pt/pinchahide/privacy.html">Política de privacidade</a> · <a href="/pt/pinchahide/terms.html">Termos de venda e EULA</a> · <a href="/pt/pinchahide/refund.html">Política de reembolso</a></p></section>
 """
         title = "PinchaHide: rejeitar banners de cookies automaticamente, no Chrome"
@@ -981,8 +1003,30 @@ def write(root, rel, content):
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
+# Revisao 17/12/2026: capturas dos cartoes de produto do inicio em WebP (mais leves que o PNG).
+# Geradas a partir dos PNG originais em assets/img/screens (qualidade 85, 1280x800 mantido).
+HOME_WEBP = ["pinchaplay_01_speed_en_1280x800", "pinchaplay_01_speed_pt_1280x800",
+             "pinchahide_01_refuse_en_1280x800", "pinchahide_01_refuse_pt_1280x800"]
+
+
+def make_home_webp(root):
+    """Cria os .webp em falta ou desatualizados. Precisa do Pillow; se os .webp ja existirem e estiverem atualizados, nao faz nada."""
+    todo = []
+    for name in HOME_WEBP:
+        src = os.path.join(root, "assets", "img", "screens", name + ".png")
+        dst = os.path.join(root, "assets", "img", "screens", name + ".webp")
+        if not os.path.exists(dst) or os.path.getmtime(dst) < os.path.getmtime(src):
+            todo.append((src, dst))
+    if not todo:
+        return
+    from PIL import Image
+    for src, dst in todo:
+        with Image.open(src) as im:
+            im.convert("RGB").save(dst, "WEBP", quality=85, method=6)
+
 if __name__ == "__main__":
     root = sys.argv[1] if len(sys.argv) > 1 else "."
+    make_home_webp(root)
     gens = {"index.html": home, "pinchaplay/index.html": pinchaplay, "pinchaplay/privacy.html": privacy,
             "pinchaplay/terms.html": terms, "pinchaplay/transparency.html": transparency, "pinchaplay/refund.html": refund, "pinchahide/index.html": pinchahide, "pinchahide/terms.html": pinchahide_terms, "pinchahide/privacy.html": pinchahide_privacy, "pinchahide/refund.html": pinchahide_refund, "pinchahide/transparency.html": pinchahide_transparency,
             "about.html": about, "legal-notice.html": legal_notice}
