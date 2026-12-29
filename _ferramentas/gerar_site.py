@@ -403,6 +403,19 @@ def buy_buttons(lang, checkout="pinchaplay"):
     return '<div class="choices">%s</div>%s' % ("".join(out), tail)
 
 
+def review_support(lang, app, name):
+    """Linha discreta depois das perguntas: avaliacao honesta e apoio, igual para todos os utilizadores.
+    Sem incentivos nem pedido de estrelas (politica da Chrome Web Store)."""
+    reviews = (PINCHAPLAY_CWS if app == "pinchaplay" else PINCHAHIDE_CWS) + "/reviews"
+    if lang == "en":
+        return ('<div class="wrap review-support"><p class="note">Already using %s? '
+                '<a href="%s" rel="noopener">Leave an honest review</a> on the Chrome Web Store. '
+                'Need help? <a href="mailto:%s">Contact support</a>.</p></div>') % (name, reviews, EMAIL)
+    return ('<div class="wrap review-support"><p class="note">Já utiliza o %s? '
+            '<a href="%s" rel="noopener">Deixe uma avaliação honesta</a> na Chrome Web Store. '
+            'Precisa de ajuda? <a href="mailto:%s">Contacte o suporte</a>.</p></div>') % (name, reviews, EMAIL)
+
+
 def pinchaplay(lang):
     r = R[lang]
     en = lang == "en"
@@ -468,6 +481,7 @@ def pinchaplay(lang):
 <details><summary>Can I use Pro on more than one computer?</summary><p>Yes, on your own browsers. The licence is personal: it is for you, not for sharing or reselling.</p></details>
 <details><summary>Do I need an account?</summary><p>No. After payment your licence key is in the Polar customer portal: open it from the link in Polar's confirmation email or sign in with the email you used to buy; you paste it into PinchaPlay’s Options.</p></details>
 </section>
+{review_line}
 <section class="wrap end-cta" aria-labelledby="get-end"><h2 id="get-end">Get PinchaPlay</h2><div class="actions">{cws}<a class="btn ghost" href="#price">PinchaPlay Pro: pay what you think is fair</a></div><p class="note">For Google Chrome 124 or later. Every Pro feature can be tried free for 15 days.</p></section>
 <section class="wrap"><p><a href="/pinchaplay/transparency.html">Transparency report</a> · <a href="/pinchaplay/privacy.html">Privacy policy</a> · <a href="/pinchaplay/terms.html">Terms of sale &amp; EULA</a> · <a href="/pinchaplay/refund.html">Refund policy</a></p></section>
 """
@@ -523,6 +537,7 @@ def pinchaplay(lang):
 <details><summary>Posso usar o Pro em mais do que um computador?</summary><p>Sim, nos seus navegadores. A licença é pessoal: é para si, não para partilhar nem revender.</p></details>
 <details><summary>Preciso de uma conta?</summary><p>Não. Depois do pagamento, a chave de licença fica no portal de cliente da Polar: abra-o pelo link do email de confirmação ou entre com o email que usou na compra; cola-a nas Opções do PinchaPlay.</p></details>
 </section>
+{review_line}
 <section class="wrap end-cta" aria-labelledby="get-end"><h2 id="get-end">Obter o PinchaPlay</h2><div class="actions">{cws}<a class="btn ghost" href="#price">PinchaPlay Pro: pague o que achar justo</a></div><p class="note">Para o Google Chrome 124 ou mais recente. Todas as funcionalidades Pro podem ser experimentadas grátis durante 15 dias.</p></section>
 <section class="wrap"><p><a href="/pt/pinchaplay/transparency.html">Relatório de transparência</a> · <a href="/pt/pinchaplay/privacy.html">Política de privacidade</a> · <a href="/pt/pinchaplay/terms.html">Termos de venda e EULA</a> · <a href="/pt/pinchaplay/refund.html">Política de reembolso</a></p></section>
 """
@@ -531,7 +546,7 @@ def pinchaplay(lang):
         buynote = "" if PINCHAPLAY_CHECKOUT else "A compra abre brevemente. "
     perm_rows = "".join('<tr><th scope="row"><code>%s</code></th><td>%s</td></tr>' % (e(a), e(b)) if not a.startswith(("Sites",)) else
                         '<tr><th scope="row">%s</th><td>%s</td></tr>' % (e(a), e(b)) for a, b in perms)
-    body = body.format(cws=cws, buy=buy_top, shots=shots, shots_zoom=shots_zoom + short_video(lang, "pinchaplay"), rows=rows, mn=MIN_ATUAL[lang], fim=FIM_MIN[lang], ini=INICIO_DEPOIS[lang],
+    body = body.format(review_line=review_support(lang, "pinchaplay", "PinchaPlay"), cws=cws, buy=buy_top, shots=shots, shots_zoom=shots_zoom + short_video(lang, "pinchaplay"), rows=rows, mn=MIN_ATUAL[lang], fim=FIM_MIN[lang], ini=INICIO_DEPOIS[lang],
                        md=MIN_DEPOIS[lang], buttons=buy_buttons(lang), buynote=buynote, limits=limits_block(lang), perms=perm_rows)
     return page(lang, "/pinchaplay/", title, desc, body, current="pinchaplay")
 
@@ -663,6 +678,7 @@ def pinchahide(lang):
 <details><summary>Do I need an account?</summary><p>No. After payment your licence key is in the Polar customer portal: open it from the link in Polar’s confirmation email or sign in with the email you used to buy; you paste it into PinchaHide’s Options.</p></details>
 <details><summary>Does a PinchaPlay key work in PinchaHide?</summary><p>No. Each app has its own Pro and its own key.</p></details>
 </section>
+{review_line}
 <section class="wrap end-cta" aria-labelledby="get-end"><h2 id="get-end">Get PinchaHide</h2><div class="actions">{cws}<a class="btn ghost" href="#price">PinchaHide Pro: pay what you think is fair</a></div><p class="note">For Google Chrome. Nothing to set up: install it and browse as usual. Every Pro feature can be tried free for 15 days.</p></section>
 <section class="wrap"><p><a href="/pinchahide/transparency.html">Transparency report</a> · <a href="/pinchahide/privacy.html">Privacy policy</a> · <a href="/pinchahide/terms.html">Terms of sale &amp; EULA</a> · <a href="/pinchahide/refund.html">Refund policy</a></p></section>
 """
@@ -711,12 +727,13 @@ def pinchahide(lang):
 <details><summary>Preciso de uma conta?</summary><p>Não. Depois do pagamento, a chave de licença fica no portal de cliente da Polar: abra-o pelo link do email de confirmação ou entre com o email que usou na compra; cola-a nas Opções do PinchaHide.</p></details>
 <details><summary>Uma chave do PinchaPlay funciona no PinchaHide?</summary><p>Não. Cada app tem o seu Pro e a sua chave.</p></details>
 </section>
+{review_line}
 <section class="wrap end-cta" aria-labelledby="get-end"><h2 id="get-end">Obter o PinchaHide</h2><div class="actions">{cws}<a class="btn ghost" href="#price">PinchaHide Pro: pague o que achar justo</a></div><p class="note">Para o Google Chrome. Não há nada para configurar: instale e navegue como sempre. Todas as funcionalidades Pro podem ser experimentadas grátis durante 15 dias.</p></section>
 <section class="wrap"><p><a href="/pt/pinchahide/transparency.html">Relatório de transparência</a> · <a href="/pt/pinchahide/privacy.html">Política de privacidade</a> · <a href="/pt/pinchahide/terms.html">Termos de venda e EULA</a> · <a href="/pt/pinchahide/refund.html">Política de reembolso</a></p></section>
 """
         title = "PinchaHide: rejeitar banners de cookies automaticamente, no Chrome"
         desc = "PinchaHide – Recusar banners de cookies, para o Chrome: responde aos banners com “rejeitar” por si e envia o Global Privacy Control. Grátis; Pro a partir de %s. Não recolhe nada." % MIN_ATUAL["pt"]
-    body = body.format(cws=cws, buy=buy_top, shots=shots, shots_zoom=shots_zoom + short_video(lang, "pinchahide"), rows=rows, mn=MIN_ATUAL[lang], fim=FIM_MIN[lang], ini=INICIO_DEPOIS[lang],
+    body = body.format(review_line=review_support(lang, "pinchahide", "PinchaHide"), cws=cws, buy=buy_top, shots=shots, shots_zoom=shots_zoom + short_video(lang, "pinchahide"), rows=rows, mn=MIN_ATUAL[lang], fim=FIM_MIN[lang], ini=INICIO_DEPOIS[lang],
                        md=MIN_DEPOIS[lang], buttons=buy_buttons(lang, PINCHAHIDE_CHECKOUT), perms=perm_rows)
     return page(lang, "/pinchahide/", title, desc, body, current="pinchahide")
 
