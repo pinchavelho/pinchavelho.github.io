@@ -13,5 +13,5 @@
 - Sem leitor do YouTube incorporado: a miniatura é uma imagem local e o YouTube é só um link (o site promete "no third-party resources").
 - Sem preços nem número de versão nestas páginas.
 - Cartão: `_ferramentas/cartoes/` (ver o README dessa pasta). Ficheiro em `assets/img/short-NN-card-1200x630.png`.
-- Teste aprovado pelo Jose a 30/12/2026 só com o Short 05. Se resultar, cada Short novo ganha uma entrada em `VIDEOS` e um cartão.
+- **Regra (Jose, 30/12/2026, depois do teste do Short 05 no X):** cada Short novo tem uma página `videos/short-NN.html` (EN e PT) com cartão 1200×630, e o post do X usa esse link.
 - Depois do merge, confirmar a pré-visualização no X antes de publicar o post (o X guarda o cartão em cache durante uns dias).

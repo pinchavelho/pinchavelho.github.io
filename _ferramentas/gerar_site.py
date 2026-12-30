@@ -28,25 +28,55 @@ PINCHAPLAY_CHECKOUT = "https://buy.polar.sh/polar_cl_ysg4lrAleNzT1fhy9MqU7tUREqk
 # PinchaHide (publicado na Chrome Web Store a 15/11/2026) e checkout de produção do PinchaHide Pro
 # (produto f30ab9b4-f351-451d-ae23-4075663ed8df). Os mesmos valores rápidos e o mesmo mínimo do PinchaPlay.
 PINCHAHIDE_CWS = "https://chromewebstore.google.com/detail/fceapkacofhlmcmojhbkkmlnaofmdlcd"
-# Vídeos curtos (Shorts). No site o vídeo é servido por nós (sem leitor do YouTube, sem pedidos a terceiros);
+# Vídeos curtos (Shorts). No site cada vídeo é servido por nós (sem leitor do YouTube, sem pedidos a terceiros);
 # o YouTube é só um link de texto. Ficheiros em /assets/video/ (ver o README dessa pasta).
+# Até 3 demos por app, por ordem (pedido do Jose, 30/12/2026). Cada entrada: (ficheiro sem extensão, link do YouTube, legendas).
+# Se uma app tiver mais de 3, só as 3 primeiras aparecem e surge um link discreto para o canal (YOUTUBE_CANAL).
+YOUTUBE_CANAL = "https://www.youtube.com/@pinchavelho"
+MAX_DEMOS = 3
 SHORTS = {
-    "pinchaplay": ("https://youtube.com/shorts/MS9SUBm9KGw",
-                   {"en": "A 28-second demo: speed up to 16x, keyboard shortcuts, time left and time saved, focus mode. Silent, on a demo page we made ourselves.",
-                    "pt": "Uma demonstração de 28 segundos: velocidade até 16x, atalhos de teclado, tempo que falta e tempo poupado, modo foco. Sem som, numa página de demonstração feita por nós."}),
-    "pinchahide": ("https://youtube.com/shorts/W9z3cl2GvdQ",
-                   {"en": "A 24-second demo: PinchaHide rejects a cookie banner by itself, and Pro copies a link without tracking codes. Silent, on a demo page we made ourselves.",
-                    "pt": "Uma demonstração de 24 segundos: o PinchaHide recusa sozinho um banner de cookies e o Pro copia um link sem códigos de rastreio. Sem som, numa página de demonstração feita por nós."}),
+    "pinchaplay": [
+        ("pinchaplay-short", "https://youtube.com/shorts/MS9SUBm9KGw",
+         {"en": "Speed up to 16x, keyboard shortcuts, time left and time saved, focus mode.",
+          "pt": "Velocidade até 16x, atalhos de teclado, tempo que falta e tempo poupado, modo foco."}),
+        ("pinchaplay-short-03", "https://youtube.com/shorts/BnQf_SyYTwg",
+         {"en": "Skip silences (Pro): faster through the long pauses of a lecture, back to your speed when the teacher speaks.",
+          "pt": "Saltar silêncios (Pro): mais rápido nas pausas longas de uma aula, de volta à sua velocidade quando o professor fala."}),
+        ("pinchaplay-short-05", "https://youtube.com/shorts/BOLGjF9Bn1g",
+         {"en": "A-B loop and volume up to 600% (Pro): repeat one phrase until it sticks, and make a quiet recording louder.",
+          "pt": "Loop A-B e volume até 600% (Pro): repita uma frase até a saber e aumente o volume de uma gravação baixa."}),
+    ],
+    "pinchahide": [
+        ("pinchahide-short", "https://youtube.com/shorts/W9z3cl2GvdQ",
+         {"en": "PinchaHide rejects a cookie banner by itself, and Pro copies a link without tracking codes.",
+          "pt": "O PinchaHide recusa sozinho um banner de cookies e o Pro copia um link sem códigos de rastreio."}),
+        ("pinchahide-short-04", "https://youtube.com/shorts/ZDD7BqyePtg",
+         {"en": "Trackers and newsletter pop-ups (Pro): blocked on the page, and everything loads again when you pause it.",
+          "pt": "Rastreadores e pop-ups de newsletter (Pro): bloqueados na página, e tudo volta a carregar quando faz pausa."}),
+    ],
 }
 
 
 def short_video(lang, app):
-    """Vídeo curto alojado no site (preload=none: nada se descarrega até carregar em play)."""
-    yt, cap = SHORTS[app]
-    watch = "Watch it on YouTube" if lang == "en" else "Ver no YouTube"
-    return ('<figure class="short"><video controls muted playsinline preload="none" width="360" height="640" '
-            'poster="/assets/video/%s-short-poster.jpg" aria-describedby="short-cap"><source src="/assets/video/%s-short.mp4" type="video/mp4"></video>'
-            '<figcaption id="short-cap">%s <a href="%s" rel="noopener">%s</a></figcaption></figure>' % (app, app, e(cap[lang]), yt, watch))
+    """Galeria de até 3 vídeos curtos alojados no site (preload=none: nada se descarrega até carregar em play)."""
+    en = lang == "en"
+    items = SHORTS[app]
+    figs = []
+    for i, (f, yt, cap) in enumerate(items[:MAX_DEMOS], 1):
+        cid = "short-cap-%d" % i
+        figs.append('<figure class="short"><video controls muted playsinline preload="none" width="360" height="640" '
+                    'poster="/assets/video/%s-poster.jpg" aria-describedby="%s"><source src="/assets/video/%s.mp4" type="video/mp4"></video>'
+                    '<figcaption id="%s">%s <a href="%s" rel="noopener">%s</a></figcaption></figure>'
+                    % (f, cid, f, cid, e(cap[lang]), yt, "Watch on YouTube" if en else "Ver no YouTube"))
+    h = "Short demos" if en else "Demonstrações curtas"
+    note = ("Silent, on demo pages we made ourselves. Each one plays here; YouTube has the version with sound."
+            if en else "Sem som, em páginas de demonstração feitas por nós. Cada uma vê-se aqui; no YouTube está a versão com som.")
+    more = ""
+    if len(items) > MAX_DEMOS:
+        more = '<p class="note"><a href="%s" rel="noopener">%s</a></p>' % (
+            YOUTUBE_CANAL, "More demos on our YouTube channel" if en else "Mais demonstrações no nosso canal do YouTube")
+    return ('<h3 class="demos-title" id="demos">%s</h3><p class="note">%s</p><div class="shorts">%s</div>%s'
+            % (h, note, "".join(figs), more))
 PINCHAHIDE_CHECKOUT = "https://buy.polar.sh/polar_cl_hFIUGaZVHQu1owWgaa4F7qrd0yRbqNaMbKFA90KrLeo"
 # Valores rápidos (cêntimos) das duas apps até 31/01/2027. A 1/02/2027: (299, 399, 599) e MIN_* abaixo.
 PINCHAPLAY_VALORES = (199, 299, 499)
