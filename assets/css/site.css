@@ -116,3 +116,7 @@ a.zoomable:focus-visible img{outline:3px solid var(--ambar);outline-offset:2px}
 .end-cta .actions{margin-bottom:.4rem}
 /* 7 cartões de princípios ("What we stand for" / "O que defendemos"): colunas de pelo menos 15rem, para dar 4 + 3 em ecrãs largos em vez de 5 + 2. */
 .grid.values{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+/* Paginas de partilha dos Shorts (/videos/): miniatura clicavel que abre o YouTube */
+.video-thumb{display:block;margin:1.5rem 0 1rem;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.video-thumb img{display:block;width:100%;height:auto}
+.video-thumb:hover img,.video-thumb:focus-visible img{filter:brightness(1.08)}

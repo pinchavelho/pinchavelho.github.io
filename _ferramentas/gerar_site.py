@@ -120,7 +120,10 @@ T = {
 }
 
 
-def page(lang, path, title, desc, body, current=None, noindex=False, alt_path=None, redirect=None):
+def page(lang, path, title, desc, body, current=None, noindex=False, alt_path=None, redirect=None,
+         og_img=None, og_alt="Pinchavelho"):
+    """og_img/og_alt: imagem de partilha propria (ex.: paginas de video para o X); por omissao a do site.
+    So as paginas com og_img levam twitter:title/description/image (as restantes ficam como estavam)."""
     t = T[lang]
     alt_path = alt_path or path
     en_url, pt_url = SITE + alt_path, SITE + "/pt" + alt_path
@@ -157,6 +160,9 @@ def page(lang, path, title, desc, body, current=None, noindex=False, alt_path=No
         (t["legal"], "/legal-notice.html"),
         (t["about"], "/about.html"),
     ]
+    tw_extra = "" if not og_img else (
+        '<meta name="twitter:title" content="%s">\n<meta name="twitter:description" content="%s">\n'
+        '<meta name="twitter:image" content="%s">\n<meta name="twitter:image:alt" content="%s">\n' % (e(title), e(desc), og_img, e(og_alt)))
     foot = " ".join('<li><a href="%s">%s</a></li>' % (url(lang, p), e(l)) for l, p in foot_links)
     return """<!DOCTYPE html>
 <html lang="{lang}">
@@ -183,10 +189,10 @@ def page(lang, path, title, desc, body, current=None, noindex=False, alt_path=No
 <meta property="og:image" content="{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Pinchavelho">
+<meta property="og:image:alt" content="{ogalt}">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-</head>
+{tw_extra}</head>
 <body>
 <a class="skip" href="#main">{skip}</a>
 <header class="site"><div class="wrap">
@@ -204,7 +210,7 @@ def page(lang, path, title, desc, body, current=None, noindex=False, alt_path=No
 </body>
 </html>
 """.format(lang=t["lang"], csp=CSP, head_extra=head_extra, title=e(title), desc=e(desc), alts=alts, canon=canon,
-           oglocale="en_GB" if lang == "en" else "pt_PT", og=OG_IMG, skip=t["skip"], homeurl=url(lang, "/"),
+           oglocale="en_GB" if lang == "en" else "pt_PT", og=og_img or OG_IMG, ogalt=e(og_alt), tw_extra=tw_extra, skip=t["skip"], homeurl=url(lang, "/"),
            brand_alt=t["brand_alt"], navl=t["nav"], nav=nav, body=body.strip(), foot=foot, tag=e(t["foot_tag"]),
            rights=t["rights"], email=EMAIL)
 
@@ -1004,9 +1010,69 @@ def moved(lang, old, new):
         'content="%s"' % (SITE + url(lang, old)), 'content="%s"' % (SITE + target))
 
 
+# ---------------------------------------------------------------- videos (paginas de partilha para o X)
+# Teste aprovado pelo Jose a 30/12/2026: so o Short 05. O X nao mostra pre-visualizacao dos links do YouTube
+# (a Google responde HTTP 429 ao crawler do X), por isso o post aponta para esta pagina, que tem um cartao
+# 1200x630 nosso (og:image / twitter:image). O cartao e gerado por _ferramentas/cartoes/ (ver o README).
+# Sem leitor do YouTube incorporado: a miniatura e uma imagem local com link de texto para o YouTube.
+VIDEOS = {
+    "short-05": dict(
+        yt="https://youtube.com/shorts/BOLGjF9Bn1g",
+        img="/assets/img/short-05-card-1200x630.png",
+        en=dict(
+            title="Happy 2027! Loop a phrase until it sticks · PinchaPlay",
+            desc="A 28-second demo of PinchaPlay for Chrome: repeat one phrase with the A-B loop and make a quiet recording louder. Watch it on YouTube.",
+            alt="Happy 2027! Loop a phrase until it sticks. A frame of the PinchaPlay demo with a play button.",
+            h1="Happy 2027! Loop a phrase until it sticks.",
+            lead="A 28-second demo: PinchaPlay repeats one phrase of a lesson from A to B, and makes a quiet recording louder. Made on a demo page of our own.",
+            watch="Watch the Short on YouTube", thumb="Watch the 28-second demo on YouTube",
+            yt_note="The video opens on YouTube. This page loads nothing from YouTube until you click.",
+            fp_h="Free and Pro",
+            free_h="Free", free="Speed from 0.1x to 16x, 10-second skips, keyboard shortcuts and the on-screen speed indicator. Free keeps working, with no time limit.",
+            pro_h="Pro", pro="A-B loop and bookmarks, volume up to 600%, the equalizer, skip silences and focus mode. Try every Pro feature free for 15 days, with no sign-up and no card. Then it is a one-time payment: you choose the amount, from a small minimum.",
+            more="Everything PinchaPlay does, and what it can’t do", get="Get PinchaPlay"),
+        pt=dict(
+            title="Feliz 2027! Repita uma frase até a saber · PinchaPlay",
+            desc="Uma demonstração de 28 segundos do PinchaPlay para o Chrome: repita uma frase com o loop A-B e aumente o volume de uma gravação baixa. Veja no YouTube.",
+            alt="Happy 2027! Loop a phrase until it sticks. Um fotograma da demonstração do PinchaPlay com um botão de reprodução.",
+            h1="Feliz 2027! Repita uma frase até a saber.",
+            lead="Uma demonstração de 28 segundos: o PinchaPlay repete uma frase de uma aula de A a B e aumenta o volume de uma gravação baixa. Feita numa página de demonstração nossa.",
+            watch="Ver o Short no YouTube", thumb="Ver a demonstração de 28 segundos no YouTube",
+            yt_note="O vídeo abre no YouTube. Esta página não carrega nada do YouTube até clicar.",
+            fp_h="Grátis e Pro",
+            free_h="Grátis", free="Velocidade de 0,1x a 16x, saltos de 10 segundos, atalhos de teclado e o indicador de velocidade no ecrã. O grátis continua a funcionar, sem limite de tempo.",
+            pro_h="Pro", pro="Loop A-B e marcadores, volume até 600%, equalizador, saltar silêncios e modo foco. Experimente todas as funcionalidades Pro grátis durante 15 dias, sem registo e sem cartão. Depois é um pagamento único: escolhe o valor, a partir de um mínimo pequeno.",
+            more="Tudo o que o PinchaPlay faz, e o que não consegue fazer", get="Obter o PinchaPlay"),
+    ),
+}
+
+
+def video_page(slug):
+    def gen(lang):
+        v = VIDEOS[slug]
+        x = v[lang]
+        body = """
+<section class="hero wrap narrow video-share"><p class="eyebrow">PinchaPlay · YouTube Short</p>
+<h1>{h1}</h1>
+<p class="lead">{lead}</p>
+<a class="video-thumb" href="{yt}" rel="noopener" aria-label="{thumb}"><img src="{img}" alt="{alt}" width="1200" height="630" decoding="async"></a>
+<div class="actions"><a class="btn" href="{yt}" rel="noopener">{watch}</a>{cws}</div>
+<p class="note">{yt_note}</p></section>
+<section class="wrap narrow" aria-labelledby="fp"><h2 id="fp">{fp_h}</h2><div class="grid two">
+<div class="card"><h3>{free_h}</h3><p>{free}</p></div>
+<div class="card"><h3>{pro_h}</h3><p>{pro}</p></div>
+</div><p><a href="{more_href}">{more}</a></p></section>
+""".format(yt=e(v["yt"]), img=v["img"], cws=cws_button(lang, "pinchaplay"), more_href=url(lang, "/pinchaplay/"),
+           **{k: e(val) for k, val in x.items()})
+        return page(lang, "/videos/%s.html" % slug, x["title"], x["desc"], body,
+                    og_img=SITE + v["img"], og_alt=x["alt"])
+    return gen
+
+
 # ---------------------------------------------------------------- sitemap
 PAGES = ["/", "/pinchaplay/", "/pinchaplay/transparency.html", "/pinchaplay/privacy.html", "/pinchaplay/terms.html", "/pinchaplay/refund.html",
-         "/pinchahide/", "/pinchahide/transparency.html", "/pinchahide/privacy.html", "/pinchahide/terms.html", "/pinchahide/refund.html", "/about.html", "/legal-notice.html"]
+         "/pinchahide/", "/pinchahide/transparency.html", "/pinchahide/privacy.html", "/pinchahide/terms.html", "/pinchahide/refund.html", "/about.html", "/legal-notice.html",
+         "/videos/short-05.html"]
 
 
 def sitemap():
@@ -1059,6 +1125,7 @@ if __name__ == "__main__":
     gens = {"index.html": home, "pinchaplay/index.html": pinchaplay, "pinchaplay/privacy.html": privacy,
             "pinchaplay/terms.html": terms, "pinchaplay/transparency.html": transparency, "pinchaplay/refund.html": refund, "pinchahide/index.html": pinchahide, "pinchahide/terms.html": pinchahide_terms, "pinchahide/privacy.html": pinchahide_privacy, "pinchahide/refund.html": pinchahide_refund, "pinchahide/transparency.html": pinchahide_transparency,
             "about.html": about, "legal-notice.html": legal_notice}
+    gens.update({"videos/%s.html" % slug: video_page(slug) for slug in VIDEOS})
     for rel, fn in gens.items():
         write(root, rel, fn("en"))
         write(root, "pt/" + rel, fn("pt"))
